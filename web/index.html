@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Discord Channel Publisher</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <nav class="menu-bar" aria-label="Application menu">
+      <div class="menu">
+        <button class="menu-trigger" type="button">File</button>
+        <div class="menu-panel">
+          <button data-command="addPost" type="button">Add Post</button>
+          <button data-command="addImages" type="button">Add Images</button>
+          <hr>
+          <button data-command="saveProject" type="button">Save Project</button>
+          <button data-command="loadProject" type="button">Load Project</button>
+          <hr>
+          <button data-command="publish" type="button">Publish</button>
+        </div>
+      </div>
+      <div class="menu">
+        <button class="menu-trigger" type="button">View</button>
+        <div class="menu-panel">
+          <button data-command="scrollPostsTop" type="button">Scroll to Posts</button>
+          <button data-command="scrollPreviewTop" type="button">Scroll to Preview</button>
+        </div>
+      </div>
+      <div class="menu">
+        <button class="menu-trigger" type="button">Help</button>
+        <div class="menu-panel">
+          <button data-command="formattingHelp" type="button">Text Format</button>
+          <button data-command="about" type="button">About</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="app-shell">
+      <aside class="sidebar">
+        <section class="panel">
+          <div class="mode-tabs" role="tablist" aria-label="Publish mode">
+            <button id="webhookMode" class="active" type="button">Webhook</button>
+            <button id="botMode" type="button">Bot</button>
+          </div>
+
+          <label class="field webhook-only">
+            <span>Webhook URL</span>
+            <input id="webhookUrl" type="password" autocomplete="off">
+          </label>
+
+          <label class="field bot-only hidden">
+            <span>Bot Token</span>
+            <input id="botToken" type="password" autocomplete="off">
+          </label>
+
+          <label class="field bot-only hidden">
+            <span>Channel ID</span>
+            <input id="channelId" type="text" inputmode="numeric">
+          </label>
+
+          <label class="field webhook-only">
+            <span>Display Name</span>
+            <input id="username" type="text" placeholder="Optional">
+          </label>
+
+          <label class="field webhook-only">
+            <span>Avatar URL</span>
+            <input id="avatarUrl" type="text" placeholder="Optional">
+          </label>
+
+          <label class="field">
+            <span>Post Delay</span>
+            <select id="delaySeconds">
+              <option value="0">None</option>
+              <option value="0.5">0.5 seconds</option>
+              <option value="1" selected>1 second</option>
+              <option value="2">2 seconds</option>
+              <option value="3">3 seconds</option>
+              <option value="5">5 seconds</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="actions">
+          <button id="addPost" type="button">Add Post</button>
+          <button id="saveProject" type="button">Save</button>
+          <button id="loadProject" type="button">Load</button>
+          <button id="publish" class="primary" type="button">Publish</button>
+        </section>
+
+        <section class="status-panel">
+          <h2>Activity</h2>
+          <ol id="statusList"></ol>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <section class="editor-pane">
+          <header class="workspace-header">
+            <div>
+              <h2>Posts</h2>
+              <p>Publish order runs from top to bottom.</p>
+            </div>
+            <div class="workspace-actions">
+              <button id="formattingHelp" type="button" title="Open the Discord text formatting guide.">Text Format</button>
+              <div class="count-pill"><span id="postCount">0</span> Posts</div>
+            </div>
+          </header>
+
+          <div id="posts" class="post-list" aria-live="polite"></div>
+        </section>
+
+        <div id="panelSplitter" class="panel-splitter" role="separator" aria-label="Resize post sequence and preview panels" aria-orientation="vertical" title="Drag to resize the editor and preview panels. Double-click to reset."></div>
+
+        <aside class="preview-pane" aria-label="Discord preview">
+          <header class="preview-header">
+            <div>
+              <h2>Channel Preview</h2>
+              <p>Preview enabled posts before publishing.</p>
+            </div>
+          </header>
+          <div class="discord-frame">
+            <div class="channel-bar"># channel</div>
+            <div id="previewList" class="preview-list"></div>
+          </div>
+        </aside>
+      </section>
+    </main>
+
+    <div id="helpModal" class="modal-backdrop hidden" role="presentation">
+      <section class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+        <header class="modal-header">
+          <div>
+            <h2 id="helpTitle">Discord Channel Publisher</h2>
+            <p>Build, preview, and publish ordered channel post sequences.</p>
+          </div>
+          <button id="closeHelpModal" class="icon-action modal-close" type="button" aria-label="Close help" data-tooltip="Close this help window.">✕</button>
+        </header>
+        <div class="modal-body">
+          <p>Use File to add posts, bulk-add image posts, save a project, load a project, or publish the enabled sequence.</p>
+          <p>Each post card becomes one message. Add text, attach an image, reorder cards, or disable a card without deleting it.</p>
+          <p>The Text Format guide shows supported markdown patterns, and the channel preview shows how enabled posts will appear.</p>
+          <p>Webhook mode publishes with a webhook URL. Bot mode publishes with a bot token and target channel ID.</p>
+          <p>Discord Channel Publisher is released under the <a href="https://opensource.org/license/mit" target="_blank" rel="noreferrer">MIT license</a>.</p>
+          <p class="license-note">The software is provided "as is", without warranty of any kind, express or implied. The authors or copyright holders are not liable for any claim, damages, or other liability arising from use of the software.</p>
+        </div>
+      </section>
+    </div>
+
+    <div id="formattingModal" class="modal-backdrop hidden" role="presentation">
+      <section class="modal formatting-modal" role="dialog" aria-modal="true" aria-labelledby="formattingTitle">
+        <header class="modal-header">
+          <div>
+            <h2 id="formattingTitle">Discord Formatting</h2>
+            <p>Markdown patterns supported by Discord messages.</p>
+          </div>
+          <button id="closeFormattingModal" class="icon-action modal-close" type="button" aria-label="Close formatting cheat sheet" data-tooltip="Close this cheat sheet.">✕</button>
+        </header>
+        <div class="modal-body formatting-body">
+          <section>
+            <h3>Text Style</h3>
+            <dl class="cheat-grid">
+              <dt>Italic</dt><dd><code>*text*</code> or <code>_text_</code></dd>
+              <dt>Bold</dt><dd><code>**text**</code></dd>
+              <dt>Bold Italic</dt><dd><code>***text***</code></dd>
+              <dt>Underline</dt><dd><code>__text__</code></dd>
+              <dt>Underline Italic</dt><dd><code>__*text*__</code></dd>
+              <dt>Underline Bold</dt><dd><code>__**text**__</code></dd>
+              <dt>Underline Bold Italic</dt><dd><code>__***text***__</code></dd>
+              <dt>Strikethrough</dt><dd><code>~~text~~</code></dd>
+              <dt>Spoiler</dt><dd><code>||text||</code></dd>
+            </dl>
+          </section>
+
+          <section>
+            <h3>Structure</h3>
+            <dl class="cheat-grid">
+              <dt>Large Header</dt><dd><code># Header</code></dd>
+              <dt>Medium Header</dt><dd><code>## Header</code></dd>
+              <dt>Small Header</dt><dd><code>### Header</code></dd>
+              <dt>Subtext</dt><dd><code>-# Small note</code></dd>
+              <dt>Bulleted List</dt><dd><code>- item</code></dd>
+              <dt>Numbered List</dt><dd><code>1. item</code></dd>
+              <dt>Quote</dt><dd><code>&gt; quoted text</code></dd>
+              <dt>Multi-line Quote</dt><dd><code>&gt;&gt;&gt; quoted text</code></dd>
+            </dl>
+          </section>
+
+          <section>
+            <h3>Code And Links</h3>
+            <dl class="cheat-grid">
+              <dt>Inline Code</dt><dd><code>`code`</code></dd>
+              <dt>Code Block</dt><dd><code>```<br>code<br>```</code></dd>
+              <dt>Syntax Block</dt><dd><code>```js<br>console.log("Hi")<br>```</code></dd>
+              <dt>Masked Link</dt><dd><code>[Text](https://discord.com)</code></dd>
+              <dt>Escape Formatting</dt><dd><code>\*plain asterisks\*</code></dd>
+            </dl>
+          </section>
+        </div>
+      </section>
+    </div>
+
+    <div id="tooltip" class="tooltip hidden" role="tooltip"></div>
+
+    <div id="contextMenu" class="context-menu hidden" role="menu">
+      <button id="contextPaste" type="button" role="menuitem">Paste</button>
+    </div>
+
+    <template id="postTemplate">
+      <article class="post-row">
+        <header class="post-card-header">
+          <div class="post-card-title">
+            <div class="row-index"></div>
+            <label class="check">
+              <input class="enabled" type="checkbox" checked>
+              <span>Include</span>
+            </label>
+          </div>
+          <div class="row-tools">
+            <button class="move-up icon-action" type="button" title="Move this post earlier in the sequence." aria-label="Move up">↑</button>
+            <button class="move-down icon-action" type="button" title="Move this post later in the sequence." aria-label="Move down">↓</button>
+            <button class="pick-image" type="button" title="Attach or replace the image for this post.">Attach</button>
+            <button class="remove icon-action danger-action" type="button" title="Remove this post from the sequence." aria-label="Remove post">✕</button>
+          </div>
+        </header>
+        <div class="row-main">
+          <div class="format-toolbar" aria-label="Discord formatting toolbar">
+            <button class="format-btn bold" data-format="bold" type="button" title="Wrap selected text with **bold** formatting.">B</button>
+            <button class="format-btn italic" data-format="italic" type="button" title="Wrap selected text with *italic* formatting.">I</button>
+            <button class="format-btn underline" data-format="underline" type="button" title="Wrap selected text with __underline__ formatting.">U</button>
+            <button class="format-btn strike" data-format="strike" type="button" title="Wrap selected text with ~~strikethrough~~ formatting.">S</button>
+            <button class="format-btn code" data-format="code" type="button" title="Wrap selected text as inline code.">Code</button>
+            <button class="format-btn spoiler" data-format="spoiler" type="button" title="Wrap selected text as a spoiler.">Spoiler</button>
+            <button class="format-btn quote" data-format="quote" type="button" title="Convert selected lines into a Discord quote.">Quote</button>
+            <button class="format-btn link" data-format="link" type="button" title="Insert a Discord markdown link.">Link</button>
+          </div>
+          <textarea class="content" rows="4" placeholder="Write a message..."></textarea>
+          <div class="image-line">
+            <input class="image-path" type="text" placeholder="No attachment">
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
